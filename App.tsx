@@ -1,15 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { use, useState } from 'react';
+import { Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { calcularDivisores, toEnteroPositivo } from './utils/Funciones';
 import CajaDivisor from './components/CajaDivisor';
 
 export default function App() {
 
   const [texto, setTexto] = useState("")
-  const [listaDivisores,setListaDivisores] = useState<Array<number>>([])
+  const [listaDivisores, setListaDivisores] = useState<Array<number>>([])
+  const [modalVisible, setModalVisible] = useState(false)
 
-  
   function aceptarPulsado() {
 
     const { exito, valor } = toEnteroPositivo(texto)
@@ -18,11 +18,11 @@ export default function App() {
 
       Alert.alert("Error", "Debe ser un numero positivooo")
 
-    }else{
+    } else {
 
       const lista = calcularDivisores(valor)
       setListaDivisores(lista)
-
+      setModalVisible(true)
     }
 
   }
@@ -44,17 +44,30 @@ export default function App() {
           <Text style={styles.textoBoton}>Aceptar</Text>
         </Pressable>
 
-      </View>
-      <View style={styles.contenedorSecundario}>
+        {
 
-      <FlatList
-      data={listaDivisores}
-      renderItem={CajaDivisor}
-      keyExtractor={numero => numero.toString()}
-      numColumns={5}
-      ></FlatList>
+          modalVisible && (
+
+            <Modal
+              animationType={"slide"}
+              transparent={true}>
+              <Pressable onPress={() => setModalVisible(false)} style={styles.zonaSuperiorModal}></Pressable>
+              <View style={styles.zonaInferiorModal}>
+                <FlatList
+                  data={listaDivisores}
+                  renderItem={CajaDivisor}
+                  keyExtractor={numero => numero.toString()}
+                  numColumns={5}
+                ></FlatList>
+                </View>
+            </Modal>
+
+          )
+
+        }
 
       </View>
+
     </View>
   );
 }
@@ -119,4 +132,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
   },
+  zonaInferiorModal: {
+    position: "absolute",   // lo posiciona de forma fija sobre otros elementos
+    bottom: 0,              // lo pega al borde inferior
+    width: "100%",          // ocupa todo el ancho
+    backgroundColor: "#fff", // fondo blanco
+    borderTopLeftRadius: 24, // esquinas superiores redondeadas
+    borderTopRightRadius: 24,
+    paddingHorizontal: 24,  // espacio interno lateral
+    paddingTop: 16,         // espacio interno superior
+    paddingBottom: 32,      // espacio interno inferior
+    alignItems: "center",   // centra horizontalmente el contenido
+  },
+
+  zonaSuperiorModal:{
+
+    flex:1,
+    backgroundColor:'rgba(0,0,0,0.1)'
+
+  }
 });
